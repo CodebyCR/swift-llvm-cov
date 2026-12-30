@@ -25,56 +25,24 @@ jobs:
         run: swiftlint lint --strict --reporter github-actions-logging
       - name: swift-format
         run: scripts/swift-format.sh lint
+      - name: ShellCheck
+        run: brew install shellcheck && shellcheck -x scripts/*.sh scripts/action/*.sh
 
-  # The package measures itself. The branch 'badges' holds the report of main to compare with.
+  # The package measures itself with its own action. The branch 'badges' holds the badge and the numbers of main.
   coverage:
     name: Test with coverage (macOS)
     runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build
-        run: swift build -c release
-      - name: Fetch the report of main
-        run: |
-          if git fetch --depth 1 origin badges; then
-            git show FETCH_HEAD:coverage.json > baseline.json
-          fi
-      - name: Test
-        run: |
-          options=(--github --fail-under-lines 90 --badge badges/coverage.svg --json badges/coverage.json)
-          if [ -f baseline.json ]; then options+=(--baseline baseline.json); fi
-          "$(swift build -c release --show-bin-path)/swift-llvm-cov" --continuous-mode "${options[@]}"
-      - name: Upload the badge
-        if: github.event_name == 'push'
-        uses: actions/upload-artifact@v7
-        with:
-          name: badges
-          path: badges
-          if-no-files-found: error
-
-  # A branch of its own, so main has no commits of the CI.
-  badge:
-    name: Update the badge
-    if: github.event_name == 'push'
-    needs: coverage
-    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@v7
         with:
-          name: badges
-      - name: Push the badge
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git init --quiet --initial-branch=badges
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add coverage.svg coverage.json
-          git commit --quiet --message "Update the coverage badge"
-          gh auth setup-git
-          git push --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" badges
+          persist-credentials: false
+      - uses: ./
+        with:
+          fail-under-lines: 90
+          continuous-mode: true
+          badge: true
 
   linux:
     name: Test (Linux, Swift ${{ matrix.swift }})
@@ -86,7 +54,8 @@ jobs:
         swift: ["6.2", "latest"]
     steps:
       - uses: actions/checkout@v7
-      - name: Build
-        run: swift build -c release
-      - name: Test
-        run: '"$(swift build -c release --show-bin-path)/swift-llvm-cov" --continuous-mode'
+        with:
+          persist-credentials: false
+      - uses: ./
+        with:
+          continuous-mode: true

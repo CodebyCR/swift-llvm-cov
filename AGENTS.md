@@ -18,6 +18,7 @@ coverage SwiftPM exports, and report it. Models: `cargo-llvm-cov` for the comman
 | `CoverageReport` | the measured files; every format is an extension of it in `Formats/` |
 | `CoverageSummary` | the JSON report, also the baseline of `CoverageComparison` |
 | `CoverageBadge` | the SVG, styles `pill` and `flat`; with `BadgeColors` and `BadgeBackground` (particles) |
+| `action.yml`, `scripts/action` | the GitHub Action: installs the program, compares, measures, pushes the badge |
 | `Sources/swift-llvm-cov` | options and commands only; logic belongs in the library |
 
 ## Hard rules
@@ -37,12 +38,23 @@ coverage SwiftPM exports, and report it. Models: `cargo-llvm-cov` for the comman
    at rest as well as in motion. GitHub blocks scripts in images; animate with CSS.
 8. No `unsafeFlags`, no `@unchecked Sendable`. Compiler settings: `strictSettings` in `Package.swift`.
 
+## The GitHub Action
+
+- Inputs reach the scripts as environment variables, never inside of `run`: they are free text.
+- The step that runs the tests gets no token.
+- For a released version it downloads the program from the release, otherwise it builds it. `uses: ./` in the CI always
+  tests the current source.
+- The scripts run with the Bash 3.2 of macOS and in the Swift images, which have neither `curl` nor `jq`.
+- `gh` can't list a release in the GitHub Marketplace. The maintainer edits the release in the browser and ticks
+  *Publish this Action to the GitHub Marketplace*.
+
 ## Commands
 
 ```sh
 swift build
 swift test                                 # the suite "Measuring a package" runs the real toolchain, about 30 s
 swiftlint lint --strict
+shellcheck -x scripts/*.sh scripts/action/*.sh && actionlint
 scripts/swift-format.sh lint               # or: format
 swift scripts/make_docc_figures.swift      # draws the figures; edit the script, not the SVG files
 scripts/make_badge_examples.sh             # draws the badges in the README, after a change of the badge

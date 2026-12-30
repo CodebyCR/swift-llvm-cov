@@ -53,6 +53,45 @@ The badge at the top is the one of this package: the CI measures the package wit
 puts the result on the branch `badges`. [How to set that
 up](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#show-a-badge-in-the-readme).
 
+## GitHub Action
+
+```yaml
+jobs:
+  test:
+    runs-on: macos-latest        # or Linux with Swift
+    permissions:
+      contents: write            # only for the badge
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: CodebyCR/swift-llvm-cov@0.2.0
+        with:
+          fail-under-lines: 80
+          badge: true
+```
+
+It runs the tests, so it replaces the step with `swift test`. The report is in the summary of the run and shows what a
+pull request changes compared with the default branch. After a push there, the badge lands on the branch `badges`:
+
+```markdown
+![Coverage](https://raw.githubusercontent.com/<owner>/<repo>/badges/coverage.svg)
+```
+
+| Input | Default | |
+|---|---|---|
+| `fail-under-lines` | | fail below this percentage, and mark it on the badge |
+| `badge` | `false` | update the badge after a push to the default branch |
+| `continuous-mode` | `false` | measure exit tests and crashes as well |
+| `package-path` | `.` | the folder of the package |
+| `arguments` | | more [options](#usage), one per line, such as `--lcov=coverage.lcov` |
+| `test-arguments` | | options for `swift test`, one per line |
+| `badge-style`, `badge-label` | `pill`, `coverage` | the look of the badge |
+| `badge-branch`, `badge-name` | `badges`, `coverage` | where it goes; use a name for each package of a repository |
+| `token` | `github.token` | reads and writes the badge branch |
+
+The outputs `line-coverage`, `function-coverage` and `region-coverage` are for later steps.
+
 ## How it works
 
 <picture>
@@ -62,7 +101,8 @@ up](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#show-a-badge-in-the
 
 ## Installation
 
-Needs Swift 6.2 on macOS 14 or later, or on Linux.
+Needs Swift 6.2 on macOS 14 or later, or on Linux. The [latest
+release](https://github.com/CodebyCR/swift-llvm-cov/releases/latest) has the program for both. Or build it:
 
 ```sh
 git clone https://github.com/CodebyCR/swift-llvm-cov.git
@@ -86,8 +126,7 @@ swift llvm-cov report --html coverage.html             # the last run again, wit
 swift llvm-cov -- --filter ParserTests                 # arguments for swift test
 ```
 
-`swift llvm-cov help test` lists all options. In a GitHub workflow, `--github` adds the report to the summary of the
-run; [`ci.yml`](.github/workflows/ci.yml) shows that together with the badge.
+`swift llvm-cov help test` lists all options.
 
 It reads the JSON of any `llvm-cov export`, so a Rust or C++ project gets the same reports with
 `swift llvm-cov report --input coverage.json`.

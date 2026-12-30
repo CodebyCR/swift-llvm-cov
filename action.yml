@@ -1,0 +1,106 @@
+name: swift-llvm-cov
+description: Code coverage for Swift packages with a report in the summary, a limit, a comparison with main and an animated badge
+author: CodebyCR
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  package-path:
+    description: The folder of the package
+    default: .
+  fail-under-lines:
+    description: Fail if the line coverage is below this percentage. The badge marks it.
+    default: ''
+  continuous-mode:
+    description: Measure exit tests and test processes that crash or are killed as well
+    default: 'false'
+  arguments:
+    description: More options for swift-llvm-cov, one per line, such as --lcov=coverage.lcov
+    default: ''
+  test-arguments:
+    description: Options for swift test, one per line, such as --parallel
+    default: ''
+  badge:
+    description: >-
+      Put the badge and the numbers on a branch of their own after a push to the default branch.
+      Needs the permission 'contents: write'.
+    default: 'false'
+  badge-branch:
+    description: The branch for the badge. If it exists, the report is compared with the numbers in it.
+    default: badges
+  badge-name:
+    description: The name of the files without extension. Set it if a repository has several packages.
+    default: coverage
+  badge-label:
+    description: The text in the badge
+    default: coverage
+  badge-style:
+    description: pill or flat
+    default: pill
+  token:
+    description: The token to read and write the badge branch with
+    default: ${{ github.token }}
+
+outputs:
+  line-coverage:
+    description: The line coverage in percent, such as 97.6
+    value: ${{ steps.measure.outputs.line-coverage }}
+  function-coverage:
+    description: The function coverage in percent
+    value: ${{ steps.measure.outputs.function-coverage }}
+  region-coverage:
+    description: The region coverage in percent
+    value: ${{ steps.measure.outputs.region-coverage }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install swift-llvm-cov
+      id: install
+      shell: bash
+      env:
+        ACTION_REPOSITORY: ${{ github.action_repository }}
+        ACTION_REF: ${{ github.action_ref }}
+      run: '"$GITHUB_ACTION_PATH/scripts/action/install.sh"'
+
+    - name: Fetch the numbers of the default branch
+      id: baseline
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+        BRANCH: ${{ inputs.badge-branch }}
+        NAME: ${{ inputs.badge-name }}
+      run: '"$GITHUB_ACTION_PATH/scripts/action/fetch_baseline.sh"'
+
+    # The tests run in this step, so it gets no token.
+    - name: Measure the coverage
+      id: measure
+      shell: bash
+      env:
+        TOOL: ${{ steps.install.outputs.tool }}
+        BASELINE: ${{ steps.baseline.outputs.file }}
+        PACKAGE_PATH: ${{ inputs.package-path }}
+        FAIL_UNDER_LINES: ${{ inputs.fail-under-lines }}
+        CONTINUOUS_MODE: ${{ inputs.continuous-mode }}
+        ARGUMENTS: ${{ inputs.arguments }}
+        TEST_ARGUMENTS: ${{ inputs.test-arguments }}
+        NAME: ${{ inputs.badge-name }}
+        BADGE_LABEL: ${{ inputs.badge-label }}
+        BADGE_STYLE: ${{ inputs.badge-style }}
+      run: '"$GITHUB_ACTION_PATH/scripts/action/measure.sh"'
+
+    # Also below the limit: the badge then says so. After failed tests there is no new badge to push.
+    - name: Update the badge
+      if: >-
+        !cancelled() && inputs.badge == 'true' && steps.measure.outputs.directory != ''
+        && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+        BRANCH: ${{ inputs.badge-branch }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        NAME: ${{ inputs.badge-name }}
+        DIRECTORY: ${{ steps.measure.outputs.directory }}
+      run: '"$GITHUB_ACTION_PATH/scripts/action/push_badge.sh"'

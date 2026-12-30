@@ -44,16 +44,32 @@ blocks and not lines.
 
 ![Each push to main updates the badge on a branch of its own.](usecase-badge.svg)
 
-```sh
-swift llvm-cov --badge coverage.svg --json coverage.json
+The GitHub Action of this package runs the tests and puts the badge on a branch of its own, so a protected `main`
+stays untouched:
+
+```yaml
+jobs:
+  test:
+    runs-on: macos-latest        # or Linux with Swift
+    permissions:
+      contents: write            # only for the badge
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: CodebyCR/swift-llvm-cov@0.2.0
+        with:
+          fail-under-lines: 80
+          badge: true
 ```
 
-Let the CI push both files to a branch `badges` after each push to `main`. A protected `main` stays untouched, and
-the README shows the file from there:
+The README shows the file from there:
 
 ```markdown
 ![Coverage](https://raw.githubusercontent.com/<owner>/<repo>/badges/coverage.svg)
 ```
+
+Without the action, `swift llvm-cov --badge coverage.svg --json coverage.json` writes the files, and the CI pushes them.
 
 The badge looks like a label on GitHub, and its border fills up to the coverage. Its color changes without steps: from
 red over orange and yellow to green at the required coverage, and from there over cyan to purple at 100 %.
@@ -64,11 +80,11 @@ The default `--badge-style pill` is 24 points high; `flat` is 20 points high and
 drift behind the text, more of them the better the coverage is, and at 100 % some become stars. GitHub plays the
 animation in a README too. Readers who ask their system for less motion see the badge at rest.
 
-The workflow of this package, `.github/workflows/ci.yml`, is a complete example.
-
 ## See what a pull request changes
 
 ![The report of a pull request is compared with the one of main.](usecase-pullrequest.svg)
+
+The action does this by itself as soon as the branch `badges` exists. The same by hand:
 
 ```sh
 git fetch origin badges && git show FETCH_HEAD:coverage.json > baseline.json
