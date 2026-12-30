@@ -3,7 +3,8 @@ name: Release
 # Publishes the current state of main as a new version: Actions → Release → Run workflow, or
 #   gh workflow run release.yml -f bump=minor
 # The version is the git tag; nothing in the package has to be changed for it.
-# major: breaking change, minor: new API, patch: fixes and documentation.
+# It also builds the program for macOS and Linux, which the action downloads.
+# major: breaking change, minor: something new, patch: fixes and documentation.
 
 on:
   workflow_dispatch:
@@ -31,19 +32,15 @@ concurrency:
   group: release
 
 jobs:
-  release:
-    name: Publish the release
+  # The names of these jobs begin with "Release:", so the check below can leave them out.
+  check:
+    name: "Release: check"
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       checks: read
     env:
       GH_TOKEN: ${{ github.token }}
-      # As variables, not in the scripts: the inputs are free text.
-      BUMP: ${{ inputs.bump }}
-      TITLE: ${{ inputs.title }}
-      NOTES: ${{ inputs.notes }}
-      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: Only from main
         if: github.ref != 'refs/heads/main'
@@ -66,7 +63,7 @@ jobs:
       - name: All checks of this commit passed
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
-            --jq '.check_runs[] | select(.name != "Publish the release") | [.name, .status, .conclusion // "-"] | @tsv' \
+            --jq '.check_runs[] | select(.name | startswith("Release:") | not) | [.name, .status, .conclusion // "-"] | @tsv' \
             > checks.tsv
           cat checks.tsv
           if [ ! -s checks.tsv ]; then
@@ -78,11 +75,86 @@ jobs:
             exit 1
           fi
 
+  build-macos:
+    name: "Release: build (macOS)"
+    needs: check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          build=(swift build -c release --product swift-llvm-cov --arch arm64 --arch x86_64)
+          "${build[@]}"
+          cp "$("${build[@]}" --show-bin-path)/swift-llvm-cov" .
+          strip swift-llvm-cov
+          lipo swift-llvm-cov -verify_arch arm64 x86_64
+          ./swift-llvm-cov --help >/dev/null
+          tar -czf swift-llvm-cov-macos-universal.tar.gz swift-llvm-cov LICENSE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-universal
+          path: swift-llvm-cov-macos-universal.tar.gz
+          if-no-files-found: error
+
+  # On an old system and with the Swift libraries inside, so it also runs on newer ones and without Swift 6.2.
+  build-linux:
+    name: "Release: build (Linux, ${{ matrix.architecture }})"
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    container: swift:6.2-jammy
+    strategy:
+      matrix:
+        include:
+          - architecture: x86_64
+            runner: ubuntu-latest
+          - architecture: aarch64
+            runner: ubuntu-24.04-arm
+    env:
+      ARCHIVE: swift-llvm-cov-linux-${{ matrix.architecture }}.tar.gz
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        shell: bash
+        run: |
+          build=(swift build -c release --product swift-llvm-cov --static-swift-stdlib)
+          "${build[@]}"
+          cp "$("${build[@]}" --show-bin-path)/swift-llvm-cov" .
+          strip swift-llvm-cov
+          ./swift-llvm-cov --help >/dev/null
+          tar -czf "$ARCHIVE" swift-llvm-cov LICENSE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ matrix.architecture }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
+  publish:
+    name: "Release: publish"
+    needs: [build-macos, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # As variables, not in the scripts: the inputs are free text.
+      BUMP: ${{ inputs.bump }}
+      TITLE: ${{ inputs.title }}
+      NOTES: ${{ inputs.notes }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          path: programs
+          merge-multiple: true
       - name: Publish
         run: |
           version=$(git tag | scripts/next_version.sh "$BUMP")
           echo "Next version: $version" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l programs
           if [ "$DRY_RUN" = true ]; then exit 0; fi
-          gh release create "$version" --target "$GITHUB_SHA" \
+          gh release create "$version" programs/*.tar.gz --target "$GITHUB_SHA" \
             --title "$version${TITLE:+: $TITLE}" --notes "$NOTES" --generate-notes \
             | tee -a "$GITHUB_STEP_SUMMARY"

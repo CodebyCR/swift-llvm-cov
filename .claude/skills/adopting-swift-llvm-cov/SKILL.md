@@ -29,12 +29,31 @@ swift llvm-cov --show-missing-lines
 
 ## Add it to the CI
 
-1. In a job on macOS or Linux: `swift-llvm-cov --github --badge badges/coverage.svg --json badges/coverage.json`.
-2. On a push to `main`, push the folder to a branch `badges`. Don't commit the badge to `main`.
-3. In a pull request, fetch `coverage.json` from that branch and add `--baseline`.
-4. Add `--fail-under-lines` a little below the current value. Never lower it to make a check pass; say so instead.
+On GitHub use the action. It replaces the step that runs `swift test`:
 
-Copy the jobs `coverage` and `badge` from `.github/workflows/ci.yml` of this repository.
+```yaml
+jobs:
+  test:
+    runs-on: macos-latest        # or Linux with Swift
+    permissions:
+      contents: write            # only for the badge
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: CodebyCR/swift-llvm-cov@0.2.0
+        with:
+          fail-under-lines: 80
+          badge: true
+```
+
+- Look up the latest release for the version. The inputs are listed in the README.
+- Without `badge: true`, `contents: read` is enough.
+- Set `fail-under-lines` a little below the current value. Never lower it to make a check pass; say so instead.
+- The badge appears after the first push to the default branch:
+  `https://raw.githubusercontent.com/<owner>/<repo>/badges/coverage.svg`. In a private repository a README can't show it
+  from there.
+- Several packages in one repository: one step each, with its own `package-path` and `badge-name`.
 
 ## Usual mistakes
 
