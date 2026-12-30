@@ -1,0 +1,437 @@
+{
+  "files" : [
+    {
+      "functions" : {
+        "covered" : 1,
+        "total" : 1
+      },
+      "lines" : {
+        "covered" : 14,
+        "total" : 14
+      },
+      "path" : "Sources/SwiftLLVMCov/ContinuousMode.swift",
+      "regions" : {
+        "covered" : 4,
+        "total" : 4
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 6,
+        "total" : 8
+      },
+      "lines" : {
+        "covered" : 15,
+        "total" : 15
+      },
+      "path" : "Sources/SwiftLLVMCov/CoverageComparison.swift",
+      "regions" : {
+        "covered" : 15,
+        "total" : 18
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 1,
+        "total" : 1
+      },
+      "lines" : {
+        "covered" : 16,
+        "total" : 16
+      },
+      "path" : "Sources/SwiftLLVMCov/CoverageError.swift",
+      "regions" : {
+        "covered" : 9,
+        "total" : 9
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 4,
+        "total" : 4
+      },
+      "lines" : {
+        "covered" : 16,
+        "total" : 16
+      },
+      "path" : "Sources/SwiftLLVMCov/CoverageMetric.swift",
+      "regions" : {
+        "covered" : 10,
+        "total" : 10
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 17,
+        "total" : 17
+      },
+      "lines" : {
+        "covered" : 36,
+        "total" : 36
+      },
+      "path" : "Sources/SwiftLLVMCov/CoverageReport.swift",
+      "regions" : {
+        "covered" : 23,
+        "total" : 23
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 4,
+        "total" : 4
+      },
+      "lines" : {
+        "covered" : 30,
+        "total" : 30
+      },
+      "path" : "Sources/SwiftLLVMCov/CoverageSummary.swift",
+      "regions" : {
+        "covered" : 9,
+        "total" : 9
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 5,
+        "total" : 5
+      },
+      "lines" : {
+        "covered" : 22,
+        "total" : 22
+      },
+      "path" : "Sources/SwiftLLVMCov/CoverageThresholds.swift",
+      "regions" : {
+        "covered" : 7,
+        "total" : 7
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 7,
+        "total" : 7
+      },
+      "lines" : {
+        "covered" : 46,
+        "total" : 46
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/BadgeBackground.swift",
+      "regions" : {
+        "covered" : 19,
+        "total" : 20
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 9,
+        "total" : 9
+      },
+      "lines" : {
+        "covered" : 41,
+        "total" : 41
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/BadgeColors.swift",
+      "regions" : {
+        "covered" : 19,
+        "total" : 20
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 13,
+        "total" : 13
+      },
+      "lines" : {
+        "covered" : 127,
+        "total" : 127
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/CoverageBadge.swift",
+      "regions" : {
+        "covered" : 31,
+        "total" : 34
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 2,
+        "total" : 2
+      },
+      "lines" : {
+        "covered" : 18,
+        "total" : 18
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/CoverageLevel.swift",
+      "regions" : {
+        "covered" : 14,
+        "total" : 16
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 11,
+        "total" : 15
+      },
+      "lines" : {
+        "covered" : 50,
+        "total" : 50
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/HTMLFormat.swift",
+      "regions" : {
+        "covered" : 19,
+        "total" : 23
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 3,
+        "total" : 3
+      },
+      "lines" : {
+        "covered" : 9,
+        "total" : 9
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/LCOVFormat.swift",
+      "regions" : {
+        "covered" : 3,
+        "total" : 3
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 8,
+        "total" : 8
+      },
+      "lines" : {
+        "covered" : 45,
+        "total" : 45
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/MarkdownFormat.swift",
+      "regions" : {
+        "covered" : 18,
+        "total" : 18
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 7,
+        "total" : 8
+      },
+      "lines" : {
+        "covered" : 48,
+        "total" : 48
+      },
+      "path" : "Sources/SwiftLLVMCov/Formats/TextFormat.swift",
+      "regions" : {
+        "covered" : 18,
+        "total" : 19
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 18,
+        "total" : 18
+      },
+      "lines" : {
+        "covered" : 42,
+        "total" : 42
+      },
+      "path" : "Sources/SwiftLLVMCov/LLVMExport.swift",
+      "regions" : {
+        "covered" : 39,
+        "total" : 41
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 13,
+        "total" : 14
+      },
+      "lines" : {
+        "covered" : 33,
+        "total" : 33
+      },
+      "path" : "Sources/SwiftLLVMCov/RawCoverage.swift",
+      "regions" : {
+        "covered" : 20,
+        "total" : 21
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 23,
+        "total" : 23
+      },
+      "lines" : {
+        "covered" : 63,
+        "total" : 63
+      },
+      "path" : "Sources/SwiftLLVMCov/SourceSelection.swift",
+      "regions" : {
+        "covered" : 41,
+        "total" : 42
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 12,
+        "total" : 16
+      },
+      "lines" : {
+        "covered" : 42,
+        "total" : 42
+      },
+      "path" : "Sources/SwiftLLVMCov/SwiftPackage.swift",
+      "regions" : {
+        "covered" : 31,
+        "total" : 35
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 10,
+        "total" : 11
+      },
+      "lines" : {
+        "covered" : 53,
+        "total" : 53
+      },
+      "path" : "Sources/SwiftLLVMCov/Toolchain.swift",
+      "regions" : {
+        "covered" : 26,
+        "total" : 28
+      },
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 27,
+        "total" : 29
+      },
+      "lines" : {
+        "covered" : 104,
+        "total" : 111
+      },
+      "path" : "Sources/swift-llvm-cov/Options.swift",
+      "regions" : {
+        "covered" : 88,
+        "total" : 94
+      },
+      "uncoveredLines" : [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        109
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 8,
+        "total" : 9
+      },
+      "lines" : {
+        "covered" : 31,
+        "total" : 46
+      },
+      "path" : "Sources/swift-llvm-cov/SwiftLLVMCovCommand.swift",
+      "regions" : {
+        "covered" : 21,
+        "total" : 33
+      },
+      "uncoveredLines" : [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        73
+      ]
+    }
+  ],
+  "formatVersion" : 1,
+  "functions" : {
+    "covered" : 209,
+    "total" : 225
+  },
+  "lines" : {
+    "covered" : 901,
+    "total" : 923
+  },
+  "name" : "swift-llvm-cov",
+  "regions" : {
+    "covered" : 484,
+    "total" : 527
+  },
+  "unmeasuredFiles" : [
+
+  ]
+}
