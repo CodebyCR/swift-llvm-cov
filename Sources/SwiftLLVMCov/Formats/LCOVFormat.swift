@@ -1,5 +1,5 @@
 extension CoverageReport {
-    /// The report as LCOV, which editors, Codecov and octocov read. Paths are relative to the package.
+    /// The report as LCOV, which editors and coverage services read. Paths are relative to the package.
     ///
     /// - Since: 0.1.0
     public func lcov() -> String {

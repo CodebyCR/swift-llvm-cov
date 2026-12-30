@@ -19,8 +19,7 @@ Sources/Demo/Writer.swift   ██████████████    100 % 
 Total                       █████████████░   97.2 %  36/37
 ```
 
-What [`cargo llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov) is for Rust, with the badge and the reports of
-[octocov](https://github.com/k1LoW/octocov). Written in Swift, without any service or account.
+One command runs the tests and reports what they covered. Written in Swift, without any service or account.
 
 - **Only your code counts.** Tests, dependencies and generated code are left out without any setup.
 - **Nothing goes missing silently.** Files that no test links are named instead of ignored.

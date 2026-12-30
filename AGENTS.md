@@ -5,7 +5,7 @@ Guidance for coding agents working in this repository. `README.md` explains the 
 ## What this package is
 
 The command `swift llvm-cov` and the library `SwiftLLVMCov` behind it: run the tests of a Swift package, read the
-coverage SwiftPM exports, and report it. Models: `cargo-llvm-cov` for the command, octocov for badge and reports.
+coverage SwiftPM exports, and report it.
 
 | Place | Role |
 |---|---|
