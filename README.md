@@ -27,6 +27,34 @@ What [`cargo llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov) is for Rust, 
 - **The badge is a file.** An animated SVG in two styles that you host yourself.
 - **Crashes count too.** `--continuous-mode` measures exit tests and processes that crash or are killed.
 
+## Badges
+
+```sh
+swift llvm-cov --badge coverage.svg --fail-under-lines 80
+```
+
+The border fills up to the coverage. The color changes without steps, from red to green at your limit and on to purple
+at 100 %; the white mark is the limit, here 80 %.
+
+| `--badge-style pill` | `--badge-style flat` | |
+|---|---|---|
+| ![coverage 10 %](docs/badges/pill-10.svg) | ![coverage 10 %](docs/badges/flat-10.svg) | far below the limit |
+| ![coverage 30 %](docs/badges/pill-30.svg) | ![coverage 30 %](docs/badges/flat-30.svg) |  |
+| ![coverage 50 %](docs/badges/pill-50.svg) | ![coverage 50 %](docs/badges/flat-50.svg) |  |
+| ![coverage 65 %](docs/badges/pill-65.svg) | ![coverage 65 %](docs/badges/flat-65.svg) |  |
+| ![coverage 72 %](docs/badges/pill-72.svg) | ![coverage 72 %](docs/badges/flat-72.svg) | almost there |
+| ![coverage 80 %](docs/badges/pill-80.svg) | ![coverage 80 %](docs/badges/flat-80.svg) | the limit is reached |
+| ![coverage 85 %](docs/badges/pill-85.svg) | ![coverage 85 %](docs/badges/flat-85.svg) |  |
+| ![coverage 90 %](docs/badges/pill-90.svg) | ![coverage 90 %](docs/badges/flat-90.svg) |  |
+| ![coverage 95 %](docs/badges/pill-95.svg) | ![coverage 95 %](docs/badges/flat-95.svg) |  |
+| ![coverage 100 %](docs/badges/pill-100.svg) | ![coverage 100 %](docs/badges/flat-100.svg) | everything is covered |
+
+The badge at the top is the one of this package: the CI measures the package with itself after each push to `main` and
+puts the result on the branch `badges`. [How to set that
+up](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#show-a-badge-in-the-readme).
+
+## How it works
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Sources/SwiftLLVMCov/SwiftLLVMCov.docc/Resources/architecture~dark.svg">
   <img src="Sources/SwiftLLVMCov/SwiftLLVMCov.docc/Resources/architecture.svg" alt="swift test and swift package describe feed the report, from which all formats are made">
@@ -63,32 +91,6 @@ run; [`ci.yml`](.github/workflows/ci.yml) shows that together with the badge.
 
 It reads the JSON of any `llvm-cov export`, so a Rust or C++ project gets the same reports with
 `swift llvm-cov report --input coverage.json`.
-
-## Badges
-
-```sh
-swift llvm-cov --badge coverage.svg --fail-under-lines 80
-```
-
-The border fills up to the coverage. The color changes without steps, from red to green at your limit and on to purple
-at 100 %; the white mark is the limit, here 80 %.
-
-| `--badge-style pill` | `--badge-style flat` | |
-|---|---|---|
-| ![coverage 10 %](docs/badges/pill-10.svg) | ![coverage 10 %](docs/badges/flat-10.svg) | far below the limit |
-| ![coverage 30 %](docs/badges/pill-30.svg) | ![coverage 30 %](docs/badges/flat-30.svg) |  |
-| ![coverage 50 %](docs/badges/pill-50.svg) | ![coverage 50 %](docs/badges/flat-50.svg) |  |
-| ![coverage 65 %](docs/badges/pill-65.svg) | ![coverage 65 %](docs/badges/flat-65.svg) |  |
-| ![coverage 72 %](docs/badges/pill-72.svg) | ![coverage 72 %](docs/badges/flat-72.svg) | almost there |
-| ![coverage 80 %](docs/badges/pill-80.svg) | ![coverage 80 %](docs/badges/flat-80.svg) | the limit is reached |
-| ![coverage 85 %](docs/badges/pill-85.svg) | ![coverage 85 %](docs/badges/flat-85.svg) |  |
-| ![coverage 90 %](docs/badges/pill-90.svg) | ![coverage 90 %](docs/badges/flat-90.svg) |  |
-| ![coverage 95 %](docs/badges/pill-95.svg) | ![coverage 95 %](docs/badges/flat-95.svg) |  |
-| ![coverage 100 %](docs/badges/pill-100.svg) | ![coverage 100 %](docs/badges/flat-100.svg) | everything is covered |
-
-The badge at the top is the one of this package: the CI measures the package with itself after each push to `main` and
-puts the result on the branch `badges`. [How to set that
-up](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#show-a-badge-in-the-readme).
 
 ## Limits
 
