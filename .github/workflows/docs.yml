@@ -1,0 +1,47 @@
+name: Documentation
+
+# Checks that the DocC catalog builds without warnings. The Swift Package Index
+# publishes the documentation of each release (see .spi.yml):
+# https://swiftpackageindex.com/CodebyCR/swift-llvm-cov/documentation
+#
+# Built with xcodebuild docbuild, so the package needs no swift-docc-plugin
+# dependency (packages that depend on this one would resolve it too).
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build documentation
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build the DocC archive
+        run: |
+          xcodebuild docbuild \
+            -scheme SwiftLLVMCov \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath .build/docbuild \
+            OTHER_DOCC_FLAGS="--warnings-as-errors" | tee docbuild.log
+          test "${PIPESTATUS[0]}" -eq 0
+          if grep -q "warning:" docbuild.log; then
+            echo "::error::The documentation has warnings"
+            grep "warning:" docbuild.log
+            exit 1
+          fi

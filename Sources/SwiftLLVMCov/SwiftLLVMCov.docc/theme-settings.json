@@ -1,0 +1,20 @@
+{
+  "theme": {
+    "color": {
+      "documentation-intro-fill": {
+        "light": "linear-gradient(90deg, #0b7a5c, #1177a8)",
+        "dark": "linear-gradient(90deg, #0a4636, #0b2f45)"
+      },
+      "documentation-intro-title": "currentColor",
+      "documentation-intro-figure": {
+        "light": "#ffffff",
+        "dark": "#ffffff"
+      },
+      "documentation-intro-eyebrow": "currentColor",
+      "documentation-intro-accent": {
+        "light": "color(display-p3 1 1 1)",
+        "dark": "color(display-p3 0.98 0.9 0.85)"
+      }
+    }
+  }
+}
