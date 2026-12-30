@@ -119,7 +119,7 @@ generated code are left out anyway.
 ![Rust and Clang write the same JSON, which the report command reads.](usecase-otherlanguages.svg)
 
 ```sh
-cargo llvm-cov --json --output-path coverage.json
+llvm-cov export ./my-tests -instr-profile=tests.profdata > coverage.json
 swift llvm-cov report --input coverage.json --badge coverage.svg
 ```
 

@@ -4,7 +4,7 @@ Measure the code coverage of a Swift package and turn it into a table, a badge, 
 
 ## Overview
 
-The package brings the command `swift llvm-cov`, modeled on `cargo llvm-cov`, and this library behind it. One call
+The package brings the command `swift llvm-cov` and this library behind it. One call
 runs the tests and reports what they covered:
 
 ```sh
