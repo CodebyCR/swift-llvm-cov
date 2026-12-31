@@ -66,20 +66,37 @@ stays untouched:
 ```yaml
 jobs:
   test:
-    runs-on: macos-latest        # or Linux with Swift
+    runs-on: macos-latest        # private repository: better ubuntu-latest
     permissions:
       contents: write            # only for the badge
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: CodebyCR/swift-llvm-cov@0.2.0
+      - uses: CodebyCR/swift-llvm-cov@0.3.0
         with:
           fail-under-lines: 80
           badge: true
 ```
 
-The README shows the file from there:
+### Save minutes in a private repository
+
+In public repositories the standard runners are free. In private ones they use up the included usage of your plan, and a
+minute on macOS costs [about ten times as much](https://docs.github.com/en/billing/reference/actions-runner-pricing) as
+one on Linux. If your package builds on Linux, measure it there:
+
+```yaml
+    runs-on: ubuntu-latest
+```
+
+Swift is already installed on this runner, and the action downloads its program instead of building it. A container such
+as `swift:6.2` is only needed for a certain version of Swift; its image has no `curl`, so the action builds the program in
+each run. A package that needs AppKit, SwiftUI or another framework of Apple has to stay on macOS. Code within
+`#if canImport(Darwin)` isn't measured on Linux, so the number can differ from the one on your Mac.
+
+### Show the badge
+
+The README shows the file from the branch:
 
 ```markdown
 ![Coverage](https://raw.githubusercontent.com/<owner>/<repo>/badges/coverage.svg)

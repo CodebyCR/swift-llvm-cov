@@ -85,3 +85,5 @@ requests, release notes and documentation.
 hand: run `gh workflow run release.yml -f bump=<patch|minor|major> -f dry_run=true`, then without `dry_run` after the
 maintainer agreed. `major`: incompatible change of options, API or the JSON report; `minor`: something new; `patch`:
 fixes and documentation.
+
+After a release, raise the version in the examples of the README, the DocC catalog and the skill.
