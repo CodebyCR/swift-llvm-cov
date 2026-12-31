@@ -12,6 +12,10 @@ public struct CoverageSummary: Codable, Hashable, Sendable {
         ///
         /// - Since: 0.1.0
         public var path: String
+        /// The target of the file; `nil` without a Swift package and in files of versions before 0.3.0.
+        ///
+        /// - Since: 0.3.0
+        public var target: String?
         /// The lines of the file.
         ///
         /// - Since: 0.1.0
@@ -43,6 +47,10 @@ public struct CoverageSummary: Codable, Hashable, Sendable {
     ///
     /// - Since: 0.1.0
     public var name: String
+    /// How the lines were added up; `nil` stands for ``LineCounting/once``.
+    ///
+    /// - Since: 0.3.0
+    public var lineCounting: LineCounting?
     /// The lines of all files.
     ///
     /// - Since: 0.1.0
@@ -55,6 +63,10 @@ public struct CoverageSummary: Codable, Hashable, Sendable {
     ///
     /// - Since: 0.1.0
     public var regions: CoverageMetric
+    /// The targets, by name; `nil` without a Swift package and in files of versions before 0.3.0.
+    ///
+    /// - Since: 0.3.0
+    public var targets: [TargetCoverage]?
     /// The files, by path.
     ///
     /// - Since: 0.1.0
@@ -70,12 +82,15 @@ public struct CoverageSummary: Codable, Hashable, Sendable {
     public init(_ report: CoverageReport) {
         formatVersion = Self.currentFormatVersion
         name = report.name
+        lineCounting = report.lineCounting == .once ? nil : report.lineCounting
         lines = report.lines
         functions = report.functions
         regions = report.regions
+        targets = report.targetNames.isEmpty ? nil : report.targets
         files = report.files.map {
             File(
                 path: $0.path,
+                target: $0.target,
                 lines: $0.lines,
                 functions: $0.functions,
                 regions: $0.regions,

@@ -34,15 +34,40 @@ struct PackageOptions: ParsableArguments {
         }
     }
 
-    func report() throws -> CoverageReport {
+    func report(dataFile: URL? = nil) throws -> CoverageReport {
         try package.report(
             selection: SourceSelection(targets: target, ignoredPaths: ignoreFilenameRegex),
-            arguments: testArguments
+            arguments: testArguments,
+            dataFile: dataFile
         )
     }
 }
 
 extension CoverageBadge.Style: ExpressibleByArgument {}
+
+extension LineCounting: ExpressibleByArgument {}
+
+extension TargetPath: ExpressibleByArgument {
+    public init?(argument: String) { self.init(argument) }
+}
+
+/// The limit of one target, `NAME=PERCENT`.
+struct TargetLimit: ExpressibleByArgument {
+    var name: String
+    var percent: Double
+
+    init?(argument: String) {
+        guard let separator = argument.lastIndex(of: "="), separator > argument.startIndex,
+            let percent = Double(argument[argument.index(after: separator)...])
+        else { return nil }
+        name = String(argument[..<separator])
+        self.percent = percent
+    }
+}
+
+extension PathPrefixMap: ExpressibleByArgument {
+    public init?(argument: String) { self.init(argument) }
+}
 
 struct BadgeOptions: ParsableArguments {
     @Option(help: "What the badge looks like.")
@@ -78,6 +103,14 @@ struct OutputOptions: ParsableArguments {
     @Option(help: "Compare with this JSON report of an earlier run.")
     var baseline: String?
 
+    @Option(
+        help: ArgumentHelp(
+            "How lines are added up.",
+            discussion: "'once' counts each line once; 'llvm' gives the number of 'llvm-cov report' and Xcode."
+        )
+    )
+    var lineCounting = LineCounting.once
+
     @Flag(help: "List the lines that never ran.")
     var showMissingLines = false
 
@@ -96,14 +129,26 @@ struct OutputOptions: ParsableArguments {
     @Option(help: "Fail if the line coverage of any file is below this percentage.")
     var failUnderFileLines: Double?
 
+    @Option(
+        help: ArgumentHelp(
+            "Fail if the line coverage of this target is below its percentage; can be repeated.",
+            valueName: "target=percent"
+        )
+    )
+    var failUnderTargetLines: [TargetLimit] = []
+
     func validate() throws {
         if [lcov, json, markdown, html, badge].count(where: { $0 == "-" }) > 1 {
             throw ValidationError("Only one format can go to standard output.")
         }
-        for limit in [failUnderLines, failUnderFunctions, failUnderRegions, failUnderFileLines] {
+        let limits = [failUnderLines, failUnderFunctions, failUnderRegions, failUnderFileLines]
+        for limit in limits + failUnderTargetLines.map(\.percent) {
             if let limit, !(0...100).contains(limit) {
                 throw ValidationError("A limit is a percentage from 0 to 100, not \(limit).")
             }
+        }
+        if Set(failUnderTargetLines.map(\.name)).count < failUnderTargetLines.count {
+            throw ValidationError("A target can only have one limit.")
         }
         if github, ProcessInfo.processInfo.environment["GITHUB_STEP_SUMMARY"] == nil {
             throw ValidationError("--github only works in a GitHub workflow.")
@@ -114,9 +159,15 @@ struct OutputOptions: ParsableArguments {
     ///
     /// The badge is for readers of the README, so a failed test run doesn't replace it.
     func write(_ report: CoverageReport, sourcesIn directory: URL, testsPassed: Bool = true) throws {
+        let report = report.counting(lineCounting)
         // Read first: the new report may replace the file.
         let comparison = try baseline.map { path in
             let summary = try CoverageSummary(json: Data(contentsOf: URL(fileURLWithPath: path)))
+            if summary.lineCounting ?? .once != lineCounting {
+                let text =
+                    "warning: the baseline counts lines differently, so the changes say little until it is renewed"
+                FileHandle.standardError.write(Data("\(text)\n".utf8))
+            }
             return CoverageComparison(report, with: summary)
         }
         if let lcov { try writeOutput(Data(report.lcov().utf8), to: lcov) }
@@ -141,7 +192,8 @@ struct OutputOptions: ParsableArguments {
             lines: failUnderLines,
             functions: failUnderFunctions,
             regions: failUnderRegions,
-            fileLines: failUnderFileLines
+            fileLines: failUnderFileLines,
+            targetLines: Dictionary(failUnderTargetLines.map { ($0.name, $0.percent) }) { first, _ in first }
         )
         let violations = limits.violations(in: report)
         for violation in violations { FileHandle.standardError.write(Data("error: \(violation)\n".utf8)) }

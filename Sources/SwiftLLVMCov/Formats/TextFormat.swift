@@ -1,5 +1,5 @@
 extension CoverageReport {
-    /// The report as a table for the terminal.
+    /// The report as a table for the terminal. A package with several targets gets a line for each of them.
     ///
     /// - Parameters:
     ///   - color: Whether to color it with ANSI codes.
@@ -11,9 +11,10 @@ extension CoverageReport {
         showsMissingLines: Bool = false,
         comparison: CoverageComparison? = nil
     ) -> String {
-        let width = (files.map(\.path.count) + ["Total".count]).max() ?? 0
+        let targets = targetNames.count > 1 ? targets : []
+        let width = (files.map(\.path.count) + targets.map(\.name.count) + ["Total".count]).max() ?? 0
         func row(_ name: String, _ metric: CoverageMetric) -> String {
-            let percent = "\(metric.formattedPercent) %"
+            let percent = metric.total == 0 ? metric.formattedPercent : "\(metric.formattedPercent) %"
             return [
                 name.padded(to: width),
                 Self.bar(metric, color: color),
@@ -30,9 +31,12 @@ extension CoverageReport {
                 output.append("  missing: \(lineRanges(file.uncoveredLines))")
             }
         }
-        output.append(String(repeating: "─", count: width + 34))
+        let separator = String(repeating: "─", count: width + 34)
+        output.append(separator)
+        if !targets.isEmpty { output += targets.map { row($0.name, $0.lines) } + [separator] }
         output.append(row("Total", lines))
         output.append("Functions \(functions.formattedPercent) %, regions \(regions.formattedPercent) %")
+        if lineCounting == .llvm { output.append("Lines are counted like in llvm-cov report and Xcode") }
         if let comparison {
             let change = CoverageComparison.change(from: comparison.baseline.lines, to: lines)
             output.append("Lines since the baseline: \(change) points, \(comparison.changedFiles.count) files changed")

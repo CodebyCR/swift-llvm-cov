@@ -36,13 +36,18 @@ public struct SwiftPackage: Sendable {
     ///   - arguments: More arguments for `swift test`, such as `--filter`.
     ///   - continuousMode: Measures test processes that crash or are killed as well, such as exit tests. The tests
     ///     are linked with a small extra object file for that, and on Linux compiled with another option.
+    /// - Returns: The file with the coverage data. Pass it to ``report(selection:arguments:dataFile:)`` to save asking
+    ///   SwiftPM for it again.
     /// - Throws: ``CoverageError/commandFailed(command:status:)`` if the build or a test fails. If tests ran,
-    ///   ``report(selection:arguments:)`` still tells what they covered.
+    ///   ``report(selection:arguments:dataFile:)`` still tells what they covered.
     /// - Since: 0.1.0
-    public func test(arguments: [String] = [], continuousMode: Bool = false) throws {
-        try RawCoverage(folder: exportFile(arguments).deletingLastPathComponent()).clear()
+    @discardableResult
+    public func test(arguments: [String] = [], continuousMode: Bool = false) throws -> URL {
+        let file = try exportFile(arguments)
+        try RawCoverage(folder: file.deletingLastPathComponent()).clear()
         let continuous = continuousMode ? try ContinuousMode.prepare(in: scratchDirectory) : []
         try Toolchain.run(["test", "--enable-code-coverage"] + buildOptions + continuous + arguments)
+        return file
     }
 
     /// Makes a report from the coverage data of the last test run, even if tests failed in it.
@@ -50,15 +55,17 @@ public struct SwiftPackage: Sendable {
     /// - Parameters:
     ///   - selection: Which source files count.
     ///   - arguments: The arguments the tests ran with, if they change the build folder.
+    ///   - dataFile: What ``test(arguments:continuousMode:)`` returned; without it, SwiftPM is asked.
     /// - Since: 0.1.0
     public func report(
         selection: SourceSelection = SourceSelection(),
-        arguments: [String] = []
+        arguments: [String] = [],
+        dataFile: URL? = nil
     ) throws
         -> CoverageReport
     {
         let description = try describe()
-        let file = try exportFile(arguments)
+        let file = try dataFile ?? exportFile(arguments)
         let path = file.path(percentEncoded: false)
         let data =
             if FileManager.default.fileExists(atPath: path) {

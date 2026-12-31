@@ -30,6 +30,37 @@ struct FormatTests {
         let summary = CoverageSummary(try Fixtures.report())
         #expect(try CoverageSummary(json: summary.json()) == summary)
         #expect(summary.files.first?.uncoveredLines == [4])
+        #expect(summary.files.map(\.target) == ["Demo", "Second"])
+        #expect(summary.targets?.map(\.name) == ["Demo", "Second", "Tool"])
+    }
+
+    @Test("A summary of 0.2.0 has no targets, but is still a baseline")
+    func earlierSummary() throws {
+        let metric = #"{"covered":1,"total":2}"#
+        let numbers = #""lines":\#(metric),"functions":\#(metric),"regions":\#(metric)"#
+        let json = #"""
+            {"formatVersion":1,"name":"Demo",\#(numbers),"unmeasuredFiles":[],
+            "files":[{"path":"Sources/Demo/Demo.swift",\#(numbers),"uncoveredLines":[2]}]}
+            """#
+        let summary = try CoverageSummary(json: Data(json.utf8))
+        #expect(summary.targets == nil)
+        #expect(CoverageComparison(try Fixtures.report(), with: summary).changedFiles.count == 2)
+    }
+
+    @Test("Several targets have a line each, a single one has none")
+    func targets() throws {
+        let report = try Fixtures.report()
+        #expect(report.text().contains("\nSecond                       ░░░░░░░░░░░░░░    0.0 %  0/1\n"))
+        #expect(report.text().contains("\nTool                         ░░░░░░░░░░░░░░      n/a  0/0\n"))
+        #expect(
+            report.markdown().contains(
+                "| Target | Lines | Functions | Regions |\n|---|--:|--:|--:|\n| `Demo` | 93.3 % |"
+            )
+        )
+        #expect(report.markdown().contains("| `Tool` | n/a | n/a | n/a |"))
+        let single = try Fixtures.report(SourceSelection(targets: ["Demo"]))
+        #expect(!single.text().contains("\nDemo "))
+        #expect(!single.markdown().contains("| Target |"))
     }
 
     @Test("A summary of a later format is refused")

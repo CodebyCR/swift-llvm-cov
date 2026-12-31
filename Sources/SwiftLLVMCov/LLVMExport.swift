@@ -21,6 +21,8 @@ struct LLVMExport: Decodable {
     }
 
     struct Summary: Decodable {
+        /// Missing in the exports of some tools; then lines can only be counted once.
+        var lines: Count?
         var functions: Count
         var regions: Count
     }
