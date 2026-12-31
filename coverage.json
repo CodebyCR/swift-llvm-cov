@@ -14,6 +14,7 @@
         "covered" : 4,
         "total" : 4
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -32,6 +33,7 @@
         "covered" : 15,
         "total" : 18
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -42,14 +44,15 @@
         "total" : 1
       },
       "lines" : {
-        "covered" : 16,
-        "total" : 16
+        "covered" : 22,
+        "total" : 22
       },
       "path" : "Sources/SwiftLLVMCov/CoverageError.swift",
       "regions" : {
-        "covered" : 9,
-        "total" : 9
+        "covered" : 11,
+        "total" : 11
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -68,24 +71,26 @@
         "covered" : 10,
         "total" : 10
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
     },
     {
       "functions" : {
-        "covered" : 17,
-        "total" : 17
+        "covered" : 24,
+        "total" : 24
       },
       "lines" : {
-        "covered" : 36,
-        "total" : 36
+        "covered" : 50,
+        "total" : 50
       },
       "path" : "Sources/SwiftLLVMCov/CoverageReport.swift",
       "regions" : {
-        "covered" : 23,
-        "total" : 23
+        "covered" : 32,
+        "total" : 32
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -96,32 +101,34 @@
         "total" : 4
       },
       "lines" : {
-        "covered" : 30,
-        "total" : 30
+        "covered" : 33,
+        "total" : 33
       },
       "path" : "Sources/SwiftLLVMCov/CoverageSummary.swift",
       "regions" : {
-        "covered" : 9,
-        "total" : 9
+        "covered" : 13,
+        "total" : 13
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
     },
     {
       "functions" : {
-        "covered" : 5,
-        "total" : 5
+        "covered" : 8,
+        "total" : 9
       },
       "lines" : {
-        "covered" : 22,
-        "total" : 22
+        "covered" : 32,
+        "total" : 32
       },
       "path" : "Sources/SwiftLLVMCov/CoverageThresholds.swift",
       "regions" : {
-        "covered" : 7,
-        "total" : 7
+        "covered" : 17,
+        "total" : 18
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -140,6 +147,7 @@
         "covered" : 19,
         "total" : 20
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -158,6 +166,7 @@
         "covered" : 19,
         "total" : 20
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -176,6 +185,7 @@
         "covered" : 31,
         "total" : 34
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -191,9 +201,10 @@
       },
       "path" : "Sources/SwiftLLVMCov/Formats/CoverageLevel.swift",
       "regions" : {
-        "covered" : 14,
+        "covered" : 15,
         "total" : 16
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -212,6 +223,7 @@
         "covered" : 19,
         "total" : 23
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -230,42 +242,45 @@
         "covered" : 3,
         "total" : 3
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
     },
     {
       "functions" : {
-        "covered" : 8,
-        "total" : 8
+        "covered" : 10,
+        "total" : 10
       },
       "lines" : {
-        "covered" : 45,
-        "total" : 45
+        "covered" : 56,
+        "total" : 56
       },
       "path" : "Sources/SwiftLLVMCov/Formats/MarkdownFormat.swift",
       "regions" : {
-        "covered" : 18,
-        "total" : 18
+        "covered" : 26,
+        "total" : 26
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
     },
     {
       "functions" : {
-        "covered" : 7,
-        "total" : 8
+        "covered" : 9,
+        "total" : 10
       },
       "lines" : {
-        "covered" : 48,
-        "total" : 48
+        "covered" : 52,
+        "total" : 52
       },
       "path" : "Sources/SwiftLLVMCov/Formats/TextFormat.swift",
       "regions" : {
-        "covered" : 18,
-        "total" : 19
+        "covered" : 28,
+        "total" : 29
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -284,6 +299,45 @@
         "covered" : 39,
         "total" : 41
       },
+      "target" : "SwiftLLVMCov",
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 1,
+        "total" : 1
+      },
+      "lines" : {
+        "covered" : 6,
+        "total" : 6
+      },
+      "path" : "Sources/SwiftLLVMCov/LineCounting.swift",
+      "regions" : {
+        "covered" : 3,
+        "total" : 3
+      },
+      "target" : "SwiftLLVMCov",
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 8,
+        "total" : 8
+      },
+      "lines" : {
+        "covered" : 22,
+        "total" : 22
+      },
+      "path" : "Sources/SwiftLLVMCov/PathPrefixMap.swift",
+      "regions" : {
+        "covered" : 17,
+        "total" : 17
+      },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -302,42 +356,64 @@
         "covered" : 20,
         "total" : 21
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
     },
     {
       "functions" : {
-        "covered" : 23,
-        "total" : 23
+        "covered" : 30,
+        "total" : 31
       },
       "lines" : {
-        "covered" : 63,
-        "total" : 63
+        "covered" : 91,
+        "total" : 91
       },
       "path" : "Sources/SwiftLLVMCov/SourceSelection.swift",
       "regions" : {
-        "covered" : 41,
-        "total" : 42
+        "covered" : 58,
+        "total" : 60
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
     },
     {
       "functions" : {
-        "covered" : 12,
-        "total" : 16
+        "covered" : 13,
+        "total" : 17
       },
       "lines" : {
-        "covered" : 42,
-        "total" : 42
+        "covered" : 44,
+        "total" : 44
       },
       "path" : "Sources/SwiftLLVMCov/SwiftPackage.swift",
       "regions" : {
-        "covered" : 31,
-        "total" : 35
+        "covered" : 32,
+        "total" : 36
       },
+      "target" : "SwiftLLVMCov",
+      "uncoveredLines" : [
+
+      ]
+    },
+    {
+      "functions" : {
+        "covered" : 8,
+        "total" : 8
+      },
+      "lines" : {
+        "covered" : 16,
+        "total" : 16
+      },
+      "path" : "Sources/SwiftLLVMCov/TargetPath.swift",
+      "regions" : {
+        "covered" : 12,
+        "total" : 12
+      },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
@@ -356,24 +432,26 @@
         "covered" : 26,
         "total" : 28
       },
+      "target" : "SwiftLLVMCov",
       "uncoveredLines" : [
 
       ]
     },
     {
       "functions" : {
-        "covered" : 27,
-        "total" : 29
+        "covered" : 38,
+        "total" : 41
       },
       "lines" : {
-        "covered" : 104,
-        "total" : 111
+        "covered" : 138,
+        "total" : 146
       },
       "path" : "Sources/swift-llvm-cov/Options.swift",
       "regions" : {
-        "covered" : 88,
-        "total" : 94
+        "covered" : 106,
+        "total" : 113
       },
+      "target" : "swift-llvm-cov",
       "uncoveredLines" : [
         37,
         38,
@@ -381,23 +459,25 @@
         40,
         41,
         42,
-        109
+        43,
+        154
       ]
     },
     {
       "functions" : {
-        "covered" : 8,
-        "total" : 9
+        "covered" : 16,
+        "total" : 17
       },
       "lines" : {
-        "covered" : 31,
-        "total" : 46
+        "covered" : 54,
+        "total" : 70
       },
       "path" : "Sources/swift-llvm-cov/SwiftLLVMCovCommand.swift",
       "regions" : {
-        "covered" : 21,
-        "total" : 33
+        "covered" : 34,
+        "total" : 46
       },
+      "target" : "swift-llvm-cov",
       "uncoveredLines" : [
         28,
         29,
@@ -413,24 +493,57 @@
         39,
         40,
         41,
-        73
+        42,
+        97
       ]
     }
   ],
   "formatVersion" : 1,
   "functions" : {
-    "covered" : 209,
-    "total" : 225
+    "covered" : 267,
+    "total" : 286
   },
   "lines" : {
-    "covered" : 901,
-    "total" : 923
+    "covered" : 1080,
+    "total" : 1104
   },
   "name" : "swift-llvm-cov",
   "regions" : {
-    "covered" : 484,
-    "total" : 527
+    "covered" : 609,
+    "total" : 654
   },
+  "targets" : [
+    {
+      "functions" : {
+        "covered" : 213,
+        "total" : 228
+      },
+      "lines" : {
+        "covered" : 888,
+        "total" : 888
+      },
+      "name" : "SwiftLLVMCov",
+      "regions" : {
+        "covered" : 469,
+        "total" : 495
+      }
+    },
+    {
+      "functions" : {
+        "covered" : 54,
+        "total" : 58
+      },
+      "lines" : {
+        "covered" : 192,
+        "total" : 216
+      },
+      "name" : "swift-llvm-cov",
+      "regions" : {
+        "covered" : 140,
+        "total" : 159
+      }
+    }
+  ],
   "unmeasuredFiles" : [
 
   ]
