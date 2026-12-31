@@ -34,19 +34,22 @@ On GitHub use the action. It replaces the step that runs `swift test`:
 ```yaml
 jobs:
   test:
-    runs-on: macos-latest        # or Linux with Swift
+    runs-on: macos-latest        # private repository: better ubuntu-latest
     permissions:
       contents: write            # only for the badge
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: CodebyCR/swift-llvm-cov@0.2.0
+      - uses: CodebyCR/swift-llvm-cov@0.3.0
         with:
           fail-under-lines: 80
           badge: true
 ```
 
+- **Private repository:** use `runs-on: ubuntu-latest` if the package builds on Linux. Swift is installed there, and a
+  minute on macOS uses up about ten times as much of the included usage. Packages that need Apple's frameworks stay on
+  macOS. In public repositories both are free.
 - Look up the latest release for the version. The inputs are listed in the README.
 - `fail-under-file-lines` (since 0.3.0) also fails for a single poorly tested file that the total hides.
 - `fail-under-target-lines` (since 0.3.0) gives targets their own limits, one `TARGET=PERCENT` per line, for example a

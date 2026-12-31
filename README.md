@@ -59,18 +59,22 @@ up](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#show-a-badge-in-the
 ```yaml
 jobs:
   test:
-    runs-on: macos-latest        # or Linux with Swift
+    runs-on: macos-latest        # private repository: better ubuntu-latest
     permissions:
       contents: write            # only for the badge
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: CodebyCR/swift-llvm-cov@0.2.0
+      - uses: CodebyCR/swift-llvm-cov@0.3.0
         with:
           fail-under-lines: 80
           badge: true
 ```
+
+**In a private repository, use `runs-on: ubuntu-latest`** if your package builds on Linux. Swift is already installed
+there, and a minute on macOS uses up [about ten times as
+much](https://docs.github.com/en/billing/reference/actions-runner-pricing) of your included GitHub Actions usage. In public repositories, both are free.
 
 It runs the tests, so it replaces the step with `swift test`. The report is in the summary of the run and shows what a
 pull request changes compared with the default branch. After a push there, the badge lands on the branch `badges`:

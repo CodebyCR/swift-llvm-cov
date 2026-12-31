@@ -45,13 +45,20 @@ jobs:
           badge: true
 
   linux:
-    name: Test (Linux, Swift ${{ matrix.swift }})
+    name: Test (Linux, ${{ matrix.name }})
     runs-on: ubuntu-latest
-    container: swift:${{ matrix.swift }}
+    container: ${{ matrix.container }}
     strategy:
       fail-fast: false
       matrix:
-        swift: ["6.2", "latest"]
+        include:
+          - name: Swift 6.2
+            container: swift:6.2
+          - name: Swift latest
+            container: swift:latest
+          # Without a container, with the Swift of the runner: the setup the documentation recommends.
+          - name: ubuntu-latest
+            container: ""
     steps:
       - uses: actions/checkout@v7
         with:
