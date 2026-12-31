@@ -26,8 +26,9 @@ struct TestCommand: ParsableCommand {
     @OptionGroup var output: OutputOptions
 
     func run() throws {
+        let dataFile: URL
         do {
-            try package.package.test(arguments: package.testArguments, continuousMode: continuousMode)
+            dataFile = try package.package.test(arguments: package.testArguments, continuousMode: continuousMode)
         } catch {
             // What the tests covered helps to find the reason, but the command still fails.
             guard let report = try? package.report() else { throw error }
@@ -37,7 +38,7 @@ struct TestCommand: ParsableCommand {
             try output.write(report, sourcesIn: package.directory, testsPassed: false)
             throw error
         }
-        try output.write(package.report(), sourcesIn: package.directory)
+        try output.write(package.report(dataFile: dataFile), sourcesIn: package.directory)
     }
 }
 
@@ -48,26 +49,49 @@ struct ReportCommand: ParsableCommand {
         discussion: "With --input it reads the JSON of any 'llvm-cov export', for example of a Rust or C++ project."
     )
 
-    @Option(help: "The JSON of 'llvm-cov export' to read instead of the one of the package.")
-    var input: String?
+    @Option(help: "The JSON of 'llvm-cov export' to read instead of the one of the package; can be repeated.")
+    var input: [String] = []
+
+    @Option(
+        help: ArgumentHelp(
+            "Names a folder in the --input as a target, such as App=Sources/App; can be repeated.",
+            discussion: "Files in no such folder are left out.",
+            valueName: "name=folder"
+        )
+    )
+    var targetPath: [TargetPath] = []
+
+    @Option(
+        help: ArgumentHelp(
+            "Where a folder in the --input is here, for data of another computer; can be repeated.",
+            discussion: "NEW is relative to the package path: 'D:\\a\\repo\\repo=.'.",
+            valueName: "old=new"
+        )
+    )
+    var pathPrefixMap: [PathPrefixMap] = []
 
     @OptionGroup var package: PackageOptions
     @OptionGroup var output: OutputOptions
 
     func validate() throws {
-        if input != nil, !package.target.isEmpty {
-            throw ValidationError("--target needs a Swift package and can't be used with --input.")
+        if !input.isEmpty, !package.target.isEmpty {
+            throw ValidationError("--target needs a Swift package; use --target-path with --input.")
+        }
+        if input.isEmpty, !pathPrefixMap.isEmpty || !targetPath.isEmpty {
+            throw ValidationError("--path-prefix-map and --target-path only work with --input.")
         }
     }
 
     func run() throws {
         let report =
-            if let input {
+            if !input.isEmpty {
                 try CoverageReport(
-                    llvmExport: Data(contentsOf: URL(fileURLWithPath: input)),
+                    llvmExports: input.map { try Data(contentsOf: URL(fileURLWithPath: $0)) },
                     name: package.directory.standardizedFileURL.lastPathComponent,
                     directory: package.directory,
-                    ignoredPaths: package.ignoreFilenameRegex
+                    ignoredPaths: package.ignoreFilenameRegex,
+                    pathPrefixMaps: pathPrefixMap,
+                    targetPaths: targetPath
                 )
             } else {
                 try package.report()

@@ -20,8 +20,9 @@ and generated code out of the numbers.
 
 ### What the numbers mean
 
-- **Lines** count once each. `llvm-cov report` counts the lines of a closure again for the function around it, so
-  its line coverage can differ by a point or two. LCOV, the web page and the badge all use the same count.
+- **Lines** count once each. `llvm-cov report` and Xcode count the lines of a closure again for each function or closure
+  around it. Often that is a difference of a point or two, but more in nested code: a SwiftUI app had 50.4 % here and
+  45.0 % in Xcode, with the same data. `--line-counting llvm` gives exactly their number.
 - **Functions** and **regions** are the numbers of LLVM. A region is a stretch of code that always runs together,
   so regions also show a branch that shares its line with others.
 - Percentages are rounded down: `100` always means everything.
@@ -51,13 +52,17 @@ try Data(CoverageBadge(report.lines).svg().utf8).write(to: URL(fileURLWithPath: 
 
 - ``SwiftPackage``
 - ``SourceSelection``
+- ``PathPrefixMap``
+- ``TargetPath``
 - ``CoverageError``
 
 ### The report
 
 - ``CoverageReport``
+- ``TargetCoverage``
 - ``FileCoverage``
 - ``LineCount``
+- ``LineCounting``
 - ``CoverageMetric``
 
 ### Using the report

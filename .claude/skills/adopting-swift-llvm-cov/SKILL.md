@@ -48,6 +48,11 @@ jobs:
 ```
 
 - Look up the latest release for the version. The inputs are listed in the README.
+- `fail-under-file-lines` (since 0.3.0) also fails for a single poorly tested file that the total hides.
+- `fail-under-target-lines` (since 0.3.0) gives targets their own limits, one `TARGET=PERCENT` per line, for example a
+  high one for the library and a lower one for the app.
+- For C++ or Rust, `input` (since 0.3.0) reports the JSON of `llvm-cov export` instead of running tests. If another job
+  measured it, `path-prefix-map: OLD=NEW` says where its folder is.
 - Without `badge: true`, `contents: read` is enough.
 - Set `fail-under-lines` a little below the current value. Never lower it to make a check pass; say so instead.
 - The badge appears after the first push to the default branch:
@@ -58,7 +63,10 @@ jobs:
 ## Usual mistakes
 
 - **"Not in the measurement"** lists files without data. If one of them holds code, no test links its target: the
-  percentage says nothing about it. Tell the user instead of reporting the number alone.
+  percentage says nothing about it. Tell the user instead of reporting the number alone. A target with `n/a` is the same
+  for all of its files.
+- **"The coverage data holds no file below …"** after `report --input`: it was measured in another folder; use
+  `--path-prefix-map OLD=NEW`.
 - **After a failed test** there is a report of what ran, but the command fails and the badge isn't written. Fix the test
   before you judge the numbers.
 - **Code behind `fatalError` or `precondition` looks untested** although an exit test covers it: add
@@ -66,5 +74,8 @@ jobs:
 - **`--ignore-filename-regex`** matches the path in the package (`Sources/Core/A.swift`), without slashes around the
   expression. Tests, dependencies and generated code are left out anyway.
 - **Other options for the build** have to be the same for `report` as for the run before: `-c`, `--scratch-path`.
-- **A point of difference to `llvm-cov report`** is normal: lines in closures count once here, twice there.
-- Xcode projects without a `Package.swift` are not supported.
+- **Another number than in Xcode or `llvm-cov report`** is normal: lines in closures count once here, several times
+  there. SwiftUI code can differ by five points. `--line-counting llvm` (since 0.3.0) gives their number.
+- **Xcode projects** without a `Package.swift`: export the data with `xcrun llvm-cov export` and use `report --input`; see
+  "Report on an Xcode project" in the common use cases. Several `--input` with `--target-path NAME=FOLDER` put an app and
+  its command line tool in one report.

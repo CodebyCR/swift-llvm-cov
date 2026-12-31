@@ -11,8 +11,9 @@ struct SwiftPackageTests {
         let folder = try makePackage(expected: 1)
         defer { try? FileManager.default.removeItem(at: folder) }
         let package = SwiftPackage(directory: folder)
-        try package.test()
-        let report = try package.report()
+        let dataFile = try package.test()
+        let report = try package.report(dataFile: dataFile)
+        #expect(try package.report() == report, "SwiftPM names the same file")
         #expect(report.name == "Demo")
         #expect(report.files.map(\.path) == ["Sources/Demo/Demo.swift"])
         #expect(report.lines == CoverageMetric(covered: 5, total: 6))

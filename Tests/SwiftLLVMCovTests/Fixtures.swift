@@ -42,7 +42,7 @@ enum Fixtures {
     static let export = Data(
         """
         {"type":"llvm.coverage.json.export","version":"3.0.1","data":[{"files":[
-        \(file("/work/Demo/Sources/Demo/Demo.swift", demoSegments, functions: (4, 4), regions: (6, 7))),
+        \(file("/work/Demo/Sources/Demo/Demo.swift", demoSegments, (4, 4), (6, 7), lines: (17, 18))),
         \(file("/work/Demo/Sources/Second/Second.swift", "[2,26,0,true,true,false],[2,40,0,false,false,false]")),
         \(file("/work/Demo/Tests/DemoTests/DemoTests.swift", "[3,1,1,true,true,false],[3,9,0,false,false,false]")),
         \(file("/work/Demo/.build/out/test_entry_point.swift", "[1,1,1,true,true,false],[9,9,0,false,false,false]")),
@@ -59,11 +59,13 @@ enum Fixtures {
     private static func file(
         _ path: String,
         _ segments: String,
-        functions: (Int, Int) = (0, 1),
-        regions: (Int, Int) = (0, 1)
+        _ functions: (Int, Int) = (0, 1),
+        _ regions: (Int, Int) = (0, 1),
+        lines: (Int, Int) = (0, 1)
     ) -> String {
         """
         {"filename":"\(path)","segments":[\(segments)],"summary":{
+        "lines":{"count":\(lines.1),"covered":\(lines.0),"percent":0},
         "functions":{"count":\(functions.1),"covered":\(functions.0),"percent":0},
         "regions":{"count":\(regions.1),"covered":\(regions.0),"notcovered":0,"percent":0}}}
         """

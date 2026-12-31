@@ -18,6 +18,17 @@ extension CoverageReport {
             output.append(row)
         }
 
+        if lineCounting == .llvm { output += ["", "Lines are counted like in `llvm-cov report` and Xcode."] }
+
+        if targetNames.count > 1 {
+            output += ["", "| Target | Lines | Functions | Regions |", "|---|--:|--:|--:|"]
+            output += targets.map { target in
+                let metrics = [target.lines, target.functions, target.regions]
+                return "| \(Self.cell(target.name)) | "
+                    + metrics.map { Self.percent($0, missing: "") }.joined(separator: " | ") + " |"
+            }
+        }
+
         if let comparison, !comparison.changedFiles.isEmpty {
             output += ["", "**Changed files**", "", "| File | Before | Now |", "|---|--:|--:|"]
             output += comparison.changedFiles.map { change in
@@ -48,6 +59,6 @@ extension CoverageReport {
     }
 
     private static func percent(_ metric: CoverageMetric?, missing: String) -> String {
-        metric.map { "\($0.formattedPercent) %" } ?? missing
+        metric.map { $0.total == 0 ? $0.formattedPercent : "\($0.formattedPercent) %" } ?? missing
     }
 }

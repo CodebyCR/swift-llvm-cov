@@ -78,6 +78,36 @@ final class CommandTests {
         #expect(try read("a.json").contains("formatVersion"))
     }
 
+    @Test("Each target has its own limit")
+    func targetLimits() throws {
+        try runReport("--target-path", "All=src", "--fail-under-target-lines", "All=40")
+        #expect(throws: ExitCode.failure) {
+            try runReport("--target-path", "All=src", "--fail-under-target-lines", "All=41")
+        }
+        #expect(throws: ExitCode.failure) { try runReport("--fail-under-target-lines", "All=0") }
+    }
+
+    @Test("Data without LLVM's line numbers counts each line once in both ways")
+    func lineCounting() throws {
+        try runReport("--json", path("a.json"), "--line-counting", "llvm")
+        let summary = try CoverageSummary(json: Data(contentsOf: file("a.json")))
+        #expect(summary.lineCounting == .llvm)
+        #expect(summary.lines == CoverageMetric(covered: 2, total: 5))
+        // Another way of counting in the baseline is only a warning.
+        try runReport("--baseline", path("a.json"), "--markdown", path("a.md"))
+        #expect(try read("a.md").contains("| Lines | 40.0 % | 2/5 | ±0 |"))
+    }
+
+    @Test("Data measured on Windows is found with a path map")
+    func windowsPaths() throws {
+        let windows = try read("export.json").replacing(path("src/"), with: #"D:\\a\\repo\\repo\\src\\"#)
+        try write(windows, to: "export.json")
+        #expect(throws: CoverageError.self) { try runReport("--json", path("a.json")) }
+        try runReport("--json", path("a.json"), "--path-prefix-map", #"D:\a\repo\repo=."#)
+        let summary = try CoverageSummary(json: Data(contentsOf: file("a.json")))
+        #expect(summary.files.map(\.path) == ["src/lib.rs", "src/main.rs"])
+    }
+
     @Test("The files of a GitHub workflow keep what is in them")
     func workflowFiles() throws {
         try write("before\n", to: "summary.md")
@@ -95,7 +125,11 @@ final class CommandTests {
         "Wrong options are refused before the tests run",
         arguments: [
             ["--lcov", "-", "--json", "-"], ["--fail-under-lines", "101"], ["--ignore-filename-regex", "("],
-            ["report", "--input", "a", "--target", "b"], ["--badge-style", "round"],
+            ["report", "--input", "a", "--target", "b"], ["--badge-style", "round"], ["--line-counting", "twice"],
+            ["--fail-under-target-lines", "A"], ["--fail-under-target-lines", "A=101"],
+            ["--fail-under-target-lines", "A=1", "--fail-under-target-lines", "A=2"],
+            ["report", "--target-path", "A=a"],
+            ["report", "--path-prefix-map", "/a=."], ["report", "--input", "a", "--path-prefix-map", "/a"],
             ["badge", "a.json", "--minimum", "101"]
         ]
     )

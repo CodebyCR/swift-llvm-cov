@@ -15,6 +15,8 @@ coverage SwiftPM exports, and report it.
 | `Toolchain` | runs `swift` and the LLVM tools that belong to it |
 | `LLVMExport` | decodes the JSON of `llvm-cov export`; line counts by the rules of LLVM's `LineCoverageStats` |
 | `SourceSelection` | which files count; the initializers of `CoverageReport` that apply it |
+| `PathPrefixMap` | finds the files of data that was measured on another computer |
+| `TargetPath` | names folders as targets, for data that isn't from a Swift package |
 | `CoverageReport` | the measured files; every format is an extension of it in `Formats/` |
 | `CoverageSummary` | the JSON report, also the baseline of `CoverageComparison` |
 | `CoverageBadge` | the SVG, styles `pill` and `flat`; with `BadgeColors` and `BadgeBackground` (particles) |
@@ -30,7 +32,8 @@ coverage SwiftPM exports, and report it.
    that path.
 3. **Nothing goes missing silently.** Files without data are listed, an empty selection is an error, and a failed
    command is never taken for "no coverage".
-4. **One count for lines.** Table, badge, LCOV, web page and limits use `FileCoverage.lineCounts`.
+4. **One count for lines** within a report: table, badge, JSON and limits use `FileCoverage.lines`, by default each line
+   once. LCOV and the marks of the web page are about single lines and always use `lineCounts`.
 5. **Standard output belongs to the report.** The output of the tests goes to standard error.
 6. **The JSON report is API.** It is the baseline of later runs. An incompatible change raises
    `CoverageSummary.currentFormatVersion`.
@@ -46,7 +49,8 @@ coverage SwiftPM exports, and report it.
   tests the current source.
 - The scripts run with the Bash 3.2 of macOS and in the Swift images, which have neither `curl` nor `jq`.
 - `gh` can't list a release in the GitHub Marketplace. The maintainer edits the release in the browser and ticks
-  *Publish this Action to the GitHub Marketplace*.
+  *Publish this Action to the GitHub Marketplace*. Edit the release of the workflow; a release created by hand has no
+  programs, as happened with 0.2.1.
 
 ## Commands
 

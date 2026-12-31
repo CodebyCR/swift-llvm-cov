@@ -1,5 +1,5 @@
 name: swift-llvm-cov
-description: Code coverage for Swift packages with a report in the summary, a limit, a comparison with main and an animated badge
+description: 'Code coverage for Swift packages, C++ and Rust: report in the summary, limits, comparison with main and an animated badge'
 author: CodebyCR
 branding:
   icon: shield
@@ -11,6 +11,25 @@ inputs:
     default: .
   fail-under-lines:
     description: Fail if the line coverage is below this percentage. The badge marks it.
+    default: ''
+  fail-under-file-lines:
+    description: Fail if the line coverage of any file is below this percentage
+    default: ''
+  fail-under-target-lines:
+    description: Fail if the line coverage of a target is below its percentage, one TARGET=PERCENT per line
+    default: ''
+  input:
+    description: >-
+      The JSON of 'llvm-cov export' to report instead of running the tests of a Swift package,
+      for example of a C++ or Rust project or of an Xcode project; one file per line
+    default: ''
+  target-path:
+    description: The targets in 'input', one NAME=FOLDER per line. Files in no such folder are left out.
+    default: ''
+  path-prefix-map:
+    description: >-
+      Where the folders in 'input' are here, one OLD=NEW per line, if it was measured on another computer.
+      NEW is relative to package-path.
     default: ''
   continuous-mode:
     description: Measure exit tests and test processes that crash or are killed as well
@@ -82,6 +101,11 @@ runs:
         BASELINE: ${{ steps.baseline.outputs.file }}
         PACKAGE_PATH: ${{ inputs.package-path }}
         FAIL_UNDER_LINES: ${{ inputs.fail-under-lines }}
+        FAIL_UNDER_FILE_LINES: ${{ inputs.fail-under-file-lines }}
+        FAIL_UNDER_TARGET_LINES: ${{ inputs.fail-under-target-lines }}
+        INPUT: ${{ inputs.input }}
+        TARGET_PATH: ${{ inputs.target-path }}
+        PATH_PREFIX_MAP: ${{ inputs.path-prefix-map }}
         CONTINUOUS_MODE: ${{ inputs.continuous-mode }}
         ARGUMENTS: ${{ inputs.arguments }}
         TEST_ARGUMENTS: ${{ inputs.test-arguments }}

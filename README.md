@@ -23,6 +23,8 @@ One command runs the tests and reports what they covered. Written in Swift, with
 
 - **Only your code counts.** Tests, dependencies and generated code are left out without any setup.
 - **Nothing goes missing silently.** Files that no test links are named instead of ignored.
+- **The weak spot is visible.** A package with several targets gets a line for each, and each can have its own limit.
+  `--fail-under-file-lines` catches one poorly tested file in a well-tested package.
 - **The badge is a file.** An animated SVG in two styles that you host yourself.
 - **Crashes count too.** `--continuous-mode` measures exit tests and processes that crash or are killed.
 
@@ -80,11 +82,16 @@ pull request changes compared with the default branch. After a push there, the b
 | Input | Default | |
 |---|---|---|
 | `fail-under-lines` | | fail below this percentage, and mark it on the badge |
+| `fail-under-file-lines` | | fail if any single file is below this percentage (since 0.3.0) |
 | `badge` | `false` | update the badge after a push to the default branch |
 | `continuous-mode` | `false` | measure exit tests and crashes as well |
 | `package-path` | `.` | the folder of the package |
 | `arguments` | | more [options](#usage), one per line, such as `--lcov=coverage.lcov` |
 | `test-arguments` | | options for `swift test`, one per line |
+| `fail-under-target-lines` | | limits of single targets, one `TARGET=PERCENT` per line (since 0.3.0) |
+| `input` | | report this JSON of `llvm-cov export` instead of running tests, for [C++ or Rust](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#report-on-rust-c-or-c) or an [Xcode project](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#report-on-an-xcode-project); one file per line (since 0.3.0) |
+| `target-path` | | the targets in `input`, one `NAME=FOLDER` per line (since 0.3.0) |
+| `path-prefix-map` | | where the folders in `input` are here, one `OLD=NEW` per line (since 0.3.0) |
 | `badge-style`, `badge-label` | `pill`, `coverage` | the look of the badge |
 | `badge-branch`, `badge-name` | `badges`, `coverage` | where it goes; use a name for each package of a repository |
 | `token` | `github.token` | reads and writes the badge branch |
@@ -120,6 +127,9 @@ swift llvm-cov --show-missing-lines                    # which lines never ran
 swift llvm-cov --badge coverage.svg --json report.json # several formats in one run
 swift llvm-cov --baseline report.json --markdown -     # what changed since then
 swift llvm-cov --fail-under-lines 80                   # exit code 1 below 80 %
+swift llvm-cov --fail-under-file-lines 50              # … or if any single file is below 50 %
+swift llvm-cov --fail-under-target-lines Core=95       # a limit for one target; can be repeated
+swift llvm-cov --line-counting llvm                    # the number Xcode and llvm-cov show
 swift llvm-cov --continuous-mode                       # include exit tests and crashes
 swift llvm-cov report --html coverage.html             # the last run again, without testing
 swift llvm-cov -- --filter ParserTests                 # arguments for swift test
@@ -128,11 +138,13 @@ swift llvm-cov -- --filter ParserTests                 # arguments for swift tes
 `swift llvm-cov help test` lists all options.
 
 It reads the JSON of any `llvm-cov export`, so a Rust or C++ project gets the same reports with
-`swift llvm-cov report --input coverage.json`.
+`swift llvm-cov report --input coverage.json`. If it was measured on another computer, `--path-prefix-map` says where the
+files are here.
 
 ## Limits
 
-- Swift packages only; the result bundles of Xcode projects are not read.
+- It runs the tests of Swift packages only. For an Xcode project, [export its data
+  first](Sources/SwiftLLVMCov/SwiftLLVMCov.docc/CommonUseCases.md#report-on-an-xcode-project).
 - Code that the tests start as a separate program is not measured.
 
 ## Documentation
